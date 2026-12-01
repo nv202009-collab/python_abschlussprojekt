@@ -1,4 +1,8 @@
 import csv
+import csv
+from datetime import datetime
+from pathlib import Path
+import subprocess
 from pathlib import Path
 
 def bestehende_tickets_anzeigen():
@@ -49,7 +53,46 @@ def zeige_menue():
     print("6 Ordner analysieren")
     print("7 Systemreport erstellen")
     print("8 Programm beenden")
+def logdatei_durchsuchen():
+    print("\n--- Logdatei durchsuchen ---")
+    suchwort = eingabe_nicht_leer("Suchwort eingeben (z. B. ERROR, WARN, FAILED): ")
+    try:
+        treffer = 0
+        with open("logs/server.log", "r", encoding="utf-8") as file:
+            for zeile in file:
+                if suchwort.lower() in zeile.lower():
+                    print(zeile.strip())
+                    treffer += 1
+        if treffer == 0:
+            print(f"Keine Einträge für '{suchwort}' gefunden.")
+        else:
+            print(f"Gefundene Zeilen: {treffer}")
+    except FileNotFoundError:
+        print("Logdatei logs/server.log wurde nicht gefunden.")
+    except OSError as e:
+        print(f"Fehler beim Lesen der Logdatei: {e}")
 
+
+def ordner_analysieren():
+    print("\n--- Ordner analysieren ---")
+    eingabe_pfad = eingabe_nicht_leer("Ordnerpfad eingeben (z. B. . oder data): ")
+    try:
+        pfad = Path(eingabe_pfad)
+        if pfad.exists() and pfad.is_dir():
+            dateien = 0
+            ordner = 0
+            for eintrag in pfad.iterdir():
+                if eintrag.is_file():
+                    dateien += 1
+                elif eintrag.is_dir():
+                    ordner += 1
+            print(f"Ordner: {pfad.resolve()}")
+            print(f"Dateien: {dateien}")
+            print(f"Unterordner: {ordner}")
+        else:
+            print("Der Ordner wurde nicht gefunden.")
+    except OSError as e:
+        print(f"Fehler bei der Ordneranalyse: {e}")
 
 def main():
     while True:
@@ -65,9 +108,9 @@ def main():
         elif auswahl == "4":
             inventarliste_anzeigen()
         elif auswahl == "5":
-            print("-> Logdatei durchsuchen")
+            logdatei_durchsuchen()
         elif auswahl == "6":
-            print("-> Ordner analysieren")
+            ordner_analysieren()
         elif auswahl == "7":
             print("-> Systemreport erstellen")
         elif auswahl == "8":
