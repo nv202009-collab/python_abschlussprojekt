@@ -1,15 +1,14 @@
-# Python Abschlussprojekt Tag 4
+# IT-Support und Systemadmin Diagnose-Tool
 
-## Projekt
-IT-Support und Systemadmin Diagnose-Tool
+Konsolenprogramm in Python für den IT-Support und die Systemadministration.
 
-## Ziel
-Dieses Projekt verbindet die Inhalte aus Tag 1 bis Tag 3. Das Programm soll ein Menü besitzen, Ticketdaten speichern, CSV-Dateien einlesen, Logdateien durchsuchen, Ordner analysieren und einen Systemreport erzeugen.
+## Starten des Programms
 
-## Start
+1. In den Projektordner wechseln:
+   ```bash
+   cd ~/projekte/python_abschlussprojekt
+#### 2. Commit 7 hochladen & Abgabe prüfen
+
+Führe im Terminal aus:
+
 ```bash
-python main.py
-```
-
-## Abgabe
-Lade dein Projekt in ein öffentliches GitHub Repository hoch und gib den Repository-Link ab.
