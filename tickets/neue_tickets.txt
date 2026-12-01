@@ -1,0 +1,6 @@
+Name: Natalija
+Abteilung: IT
+Problem: Netzwerk problem
+Priorität: hoch
+Status: offen
+------------------------------

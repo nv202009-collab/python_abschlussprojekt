@@ -1,3 +1,36 @@
+from pathlib import Path
+
+
+def eingabe_nicht_leer(prompt):
+    while True:
+        wert = input(prompt).strip()
+        if wert:
+            return wert
+        print("Eingabe darf nicht leer sein. Bitte erneut eingeben.")
+
+
+def neues_ticket_erstellen():
+    print("\n--- Neues Ticket erstellen ---")
+    name = eingabe_nicht_leer("Name: ")
+    abteilung = eingabe_nicht_leer("Abteilung: ")
+    problem = eingabe_nicht_leer("Problem: ")
+    prioritaet = eingabe_nicht_leer("Priorität (z. B. niedrig, mittel, hoch): ")
+    status = eingabe_nicht_leer("Status (z. B. offen, in Bearbeitung): ")
+
+    try:
+        Path("tickets").mkdir(exist_ok=True)
+        with open("tickets/neue_tickets.txt", "a", encoding="utf-8") as file:
+            file.write(f"Name: {name}\n")
+            file.write(f"Abteilung: {abteilung}\n")
+            file.write(f"Problem: {problem}\n")
+            file.write(f"Priorität: {prioritaet}\n")
+            file.write(f"Status: {status}\n")
+            file.write("-" * 30 + "\n")
+        print("Ticket wurde erfolgreich in tickets/neue_tickets.txt gespeichert!")
+    except OSError as e:
+        print(f"Fehler beim Speichern des Tickets: {e}")
+
+
 def zeige_menue():
     print("\n=== IT-Support und Systemadmin Diagnose-Tool ===")
     print("1 Neues Ticket erstellen")
@@ -16,7 +49,7 @@ def main():
         auswahl = input("Auswahl eingeben: ").strip()
 
         if auswahl == "1":
-            print("-> Neues Ticket erstellen")
+            neues_ticket_erstellen()
         elif auswahl == "2":
             print("-> Bestehende Tickets anzeigen")
         elif auswahl == "3":
