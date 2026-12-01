@@ -1,0 +1,6 @@
+=== Systemreport ===
+Datum und Uhrzeit: 2026-12-01 10:46:34
+Aktuelles Arbeitsverzeichnis: /home/natalija/projekte/python_abschlussprojekt
+Anzahl Dateien im Projektordner: 61
+Systembefehl (uname -a): Linux DESKTOP-C9DJ7H1 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 GNU/Linux
+Log-Zusammenfassung: WARN gefunden: Ja | ERROR gefunden: Ja

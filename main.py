@@ -4,6 +4,12 @@ from datetime import datetime
 from pathlib import Path
 import subprocess
 from pathlib import Path
+def eingabe_nicht_leer(prompt):
+    while True:
+        wert = input(prompt).strip()
+        if wert:
+            return wert
+        print("Eingabe darf nicht leer sein. Bitte erneut eingeben.")
 
 def bestehende_tickets_anzeigen():
     print("\n--- Bestehende Tickets ---")
@@ -112,7 +118,7 @@ def main():
         elif auswahl == "6":
             ordner_analysieren()
         elif auswahl == "7":
-            print("-> Systemreport erstellen")
+            systemreport_erstellen()
         elif auswahl == "8":
             print("Programm wird beendet.")
             break
@@ -136,5 +142,50 @@ def inventarliste_anzeigen():
         print("Datei data/inventar.csv wurde nicht gefunden.")
     except OSError as e:
         print(f"Fehler beim Lesen von data/inventar.csv: {e}")   
+def systemreport_erstellen():
+    print("\n--- Systemreport erstellen ---")
+    try:
+        jetzt = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        arbeitsverzeichnis = Path.cwd()
+        anzahl_dateien = sum(1 for p in arbeitsverzeichnis.rglob("*") if p.is_file())
+
+        befehl_ergebnis = subprocess.run(
+            ["uname", "-a"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        sys_info = (befehl_ergebnis.stdout or befehl_ergebnis.stderr).strip()
+
+        hat_warn = False
+        hat_error = False
+        log_pfad = Path("logs/server.log")
+        if log_pfad.exists():
+            with open(log_pfad, "r", encoding="utf-8") as log_file:
+                for zeile in log_file:
+                    if "WARN" in zeile.upper():
+                        hat_warn = True
+                    if "ERROR" in zeile.upper():
+                        hat_error = True
+            log_zusammenfassung = (
+                f"WARN gefunden: {'Ja' if hat_warn else 'Nein'} | "
+                f"ERROR gefunden: {'Ja' if hat_error else 'Nein'}"
+            )
+        else:
+            log_zusammenfassung = "Logdatei logs/server.log nicht gefunden."
+
+        Path("reports").mkdir(exist_ok=True)
+        report_pfad = Path("reports/system_report.txt")
+        with open(report_pfad, "w", encoding="utf-8") as report_file:
+            report_file.write("=== Systemreport ===\n")
+            report_file.write(f"Datum und Uhrzeit: {jetzt}\n")
+            report_file.write(f"Aktuelles Arbeitsverzeichnis: {arbeitsverzeichnis}\n")
+            report_file.write(f"Anzahl Dateien im Projektordner: {anzahl_dateien}\n")
+            report_file.write(f"Systembefehl (uname -a): {sys_info}\n")
+            report_file.write(f"Log-Zusammenfassung: {log_zusammenfassung}\n")
+
+        print(f"Systemreport wurde in '{report_pfad}' erstellt!")
+    except OSError as e:
+        print(f"Fehler beim Erstellen des Systemreports: {e}")
 if __name__ == "__main__":
     main()
