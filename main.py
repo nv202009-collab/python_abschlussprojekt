@@ -1,34 +1,42 @@
+import csv
 from pathlib import Path
 
-
-def eingabe_nicht_leer(prompt):
-    while True:
-        wert = input(prompt).strip()
-        if wert:
-            return wert
-        print("Eingabe darf nicht leer sein. Bitte erneut eingeben.")
-
-
-def neues_ticket_erstellen():
-    print("\n--- Neues Ticket erstellen ---")
-    name = eingabe_nicht_leer("Name: ")
-    abteilung = eingabe_nicht_leer("Abteilung: ")
-    problem = eingabe_nicht_leer("Problem: ")
-    prioritaet = eingabe_nicht_leer("Priorität (z. B. niedrig, mittel, hoch): ")
-    status = eingabe_nicht_leer("Status (z. B. offen, in Bearbeitung): ")
-
+def bestehende_tickets_anzeigen():
+    print("\n--- Bestehende Tickets ---")
     try:
-        Path("tickets").mkdir(exist_ok=True)
-        with open("tickets/neue_tickets.txt", "a", encoding="utf-8") as file:
-            file.write(f"Name: {name}\n")
-            file.write(f"Abteilung: {abteilung}\n")
-            file.write(f"Problem: {problem}\n")
-            file.write(f"Priorität: {prioritaet}\n")
-            file.write(f"Status: {status}\n")
-            file.write("-" * 30 + "\n")
-        print("Ticket wurde erfolgreich in tickets/neue_tickets.txt gespeichert!")
+        with open("data/tickets.csv", "r", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            for ticket in reader:
+                print(
+                    f"ID: {ticket.get('ticket_id', '-')} | "
+                    f"Problem: {ticket.get('problem', '-')} | "
+                    f"Priorität: {ticket.get('prioritaet', ticket.get('priorität', '-'))} | "
+                    f"Status: {ticket.get('status', '-')}"
+                )
+    except FileNotFoundError:
+        print("Datei data/tickets.csv wurde nicht gefunden.")
     except OSError as e:
-        print(f"Fehler beim Speichern des Tickets: {e}")
+        print(f"Fehler beim Lesen von data/tickets.csv: {e}")
+
+
+def benutzerliste_anzeigen():
+    print("\n--- Benutzerliste ---")
+    try:
+        with open("data/benutzer.csv", "r", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            for benutzer in reader:
+                username = benutzer.get("username", "-")
+                name = benutzer.get("name", "-")
+                abteilung = benutzer.get("abteilung", "-")
+                rolle = benutzer.get("rolle", "-")
+                status = benutzer.get("status", "").strip()
+                print(f"{username} | {name} | {abteilung} | {rolle} | Status: {status}")
+                if status.lower() != "aktiv":
+                    print("  Achtung: Dieser Benutzer ist nicht aktiv")
+    except FileNotFoundError:
+        print("Datei data/benutzer.csv wurde nicht gefunden.")
+    except OSError as e:
+        print(f"Fehler beim Lesen von data/benutzer.csv: {e}")
 
 
 def zeige_menue():
@@ -49,13 +57,13 @@ def main():
         auswahl = input("Auswahl eingeben: ").strip()
 
         if auswahl == "1":
-            neues_ticket_erstellen()
+            print("-> Neues Ticket erstellen")
         elif auswahl == "2":
-            print("-> Bestehende Tickets anzeigen")
+            bestehende_tickets_anzeigen()
         elif auswahl == "3":
-            print("-> Benutzerliste anzeigen")
+            benutzerliste_anzeigen()
         elif auswahl == "4":
-            print("-> Inventarliste anzeigen")
+            inventarliste_anzeigen()
         elif auswahl == "5":
             print("-> Logdatei durchsuchen")
         elif auswahl == "6":
@@ -67,7 +75,23 @@ def main():
             break
         else:
             print("Ungültige Auswahl! Bitte eine Zahl von 1 bis 8 eingeben.")
-
-
+def inventarliste_anzeigen():
+    print("\n--- Inventarliste ---")
+    warn_status = {"defekt", "wartung", "verloren"}
+    try:
+        with open("data/inventar.csv", "r", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            for geraet in reader:
+                geraete_id = geraet.get("geraete_id", geraet.get("id", "-"))
+                bezeichnung = geraet.get("geraet", geraet.get("name", geraet.get("typ", "-")))
+                standort = geraet.get("standort", "-")
+                status = geraet.get("status", "").strip()
+                print(f"{geraete_id} | {bezeichnung} | Standort: {standort} | Status: {status}")
+                if status.lower() in warn_status:
+                    print(f"  Warnung: Gerät hat den Status '{status}'!")
+    except FileNotFoundError:
+        print("Datei data/inventar.csv wurde nicht gefunden.")
+    except OSError as e:
+        print(f"Fehler beim Lesen von data/inventar.csv: {e}")   
 if __name__ == "__main__":
     main()
